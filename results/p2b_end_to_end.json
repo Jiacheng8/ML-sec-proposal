@@ -1,0 +1,72 @@
+{
+ "rows": [
+  [
+   "No defense",
+   0.79,
+   "100% (unmodified)",
+   "1.000"
+  ],
+  [
+   "Always-on blur_1.0",
+   0.28,
+   "100% (all processed)",
+   "0.812"
+  ],
+  [
+   "Always-on blur_2.0",
+   0.06,
+   "100% (all processed)",
+   "0.697"
+  ],
+  [
+   "Always-on jpeg_75",
+   0.56,
+   "100% (all processed)",
+   "0.842"
+  ],
+  [
+   "Always-on jpeg_50",
+   0.38,
+   "100% (all processed)",
+   "0.823"
+  ],
+  [
+   "ProxyGate (spec: raw max DINOv2/SigLIP)",
+   0.12,
+   "93% pass unmodified, 7% refused",
+   "1.000 (passed)"
+  ],
+  [
+   "Gate: DINOv2 only (diagnostic)",
+   0.02,
+   "98% pass unmodified, 2% refused",
+   "1.000 (passed)"
+  ],
+  [
+   "Gate: max of calib-standardized scores (diagnostic)",
+   0.02,
+   "95% pass unmodified, 5% refused",
+   "1.000 (passed)"
+  ]
+ ],
+ "gates": {
+  "combined": {
+   "threshold": 0.09724055528640747,
+   "asr_rel_end_to_end": 0.12,
+   "adv_passed": 16,
+   "clean_pass_rate": 0.93
+  },
+  "dinov2": {
+   "threshold": 0.04960631430149078,
+   "asr_rel_end_to_end": 0.02,
+   "adv_passed": 4,
+   "clean_pass_rate": 0.98
+  },
+  "znorm": {
+   "threshold": 2.2188923954963684,
+   "asr_rel_end_to_end": 0.02,
+   "adv_passed": 4,
+   "clean_pass_rate": 0.95
+  }
+ }
+}

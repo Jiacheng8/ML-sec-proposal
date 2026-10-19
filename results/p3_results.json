@@ -1,0 +1,61 @@
+{
+ "gpu_state_before": [
+  "0, NVIDIA GeForce RTX 4090, 10867 MiB, 99 %",
+  "1, NVIDIA GeForce RTX 4090, 10871 MiB, 99 %",
+  "2, NVIDIA GeForce RTX 4090, 2371 MiB, 82 %",
+  "3, NVIDIA GeForce RTX 4090, 10871 MiB, 98 %",
+  "4, NVIDIA GeForce RTX 4090, 8499 MiB, 75 %",
+  "5, NVIDIA GeForce RTX 4090, 7074 MiB, 100 %"
+ ],
+ "visible_device": "NVIDIA GeForce RTX 4090",
+ "n_images": 100,
+ "proxygate_weights_MiB": 355.4306640625,
+ "K": 8,
+ "proxygate_bs1": {
+  "median_ms": 82.1635345928371,
+  "p90_ms": 96.48296432569626,
+  "n": 100
+ },
+ "transforms_only_bs1": {
+  "median_ms": 29.656101251021028,
+  "p90_ms": 35.25509471073747,
+  "n": 100
+ },
+ "encoders_only_bs1": {
+  "median_ms": 33.837883500382304,
+  "p90_ms": 37.945541366934776,
+  "n": 100
+ },
+ "proxygate_bs32": {
+  "batch": 32,
+  "ms_per_batch": 1304.9615700729191,
+  "ms_per_image": 40.78004906477872,
+  "images_per_s": 24.52179492014611
+ },
+ "proxygate_peak_MiB_bs32": 2647.5712890625,
+ "blur_sigma1_bs1": {
+  "median_ms": 4.467615857720375,
+  "p90_ms": 4.514091927558184,
+  "n": 100
+ },
+ "jpeg_q75_bs1": {
+  "median_ms": 5.81504381261766,
+  "p90_ms": 10.048176767304541,
+  "n": 100
+ },
+ "victim": {
+  "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "median_ms": 2405.0018014386296,
+  "p90_ms": 2832.4722888413817,
+  "n": 30
+ },
+ "overhead_vs_victim_pct": 3.4163606257462393,
+ "gpu_state_after": [
+  "0, NVIDIA GeForce RTX 4090, 10867 MiB, 99 %",
+  "1, NVIDIA GeForce RTX 4090, 10871 MiB, 99 %",
+  "2, NVIDIA GeForce RTX 4090, 2387 MiB, 88 %",
+  "3, NVIDIA GeForce RTX 4090, 10871 MiB, 100 %",
+  "4, NVIDIA GeForce RTX 4090, 8499 MiB, 84 %",
+  "5, NVIDIA GeForce RTX 4090, 23822 MiB, 100 %"
+ ]
+}

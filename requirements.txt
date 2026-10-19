@@ -1,0 +1,26 @@
+# Exact versions used for the pilot (Python 3.10.22, CUDA 12.1 wheels, RTX 4090).
+# Install torch/torchvision from the CUDA index first:
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+torchvision==0.20.1
+
+# ProxyGate, victim LVLM and metrics
+transformers==4.51.3
+accelerate==1.15.0
+huggingface_hub==0.36.2
+sentence-transformers==3.4.1
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.7.2
+pillow==12.3.0
+pyyaml==6.0.3
+matplotlib==3.10.9
+pandas==2.3.3
+pyarrow==25.0.1
+tqdm==4.70.1
+
+# Only needed to run M-Attack's own generate_adversarial_samples.py (experiments/gen_mattack.sh)
+hydra-core==1.3.2
+omegaconf==2.3.1
+pytorch-lightning==2.6.6
+wandb==0.30.0

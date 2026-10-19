@@ -1,0 +1,75 @@
+{
+ "threshold": 0.09724264442920684,
+ "sets": {
+  "nips17_clean (reference)": {
+   "n": 100,
+   "fpr": 0.07,
+   "fpr_ci": [
+    0.03,
+    0.12
+   ],
+   "mean_score": 0.06734690070152283,
+   "median_score": 0.06670534610748291,
+   "per_encoder_fpr": {
+    "dinov2": 0.02,
+    "siglip": 0.07
+   }
+  },
+  "screenshots": {
+   "n": 100,
+   "fpr": 0.32,
+   "fpr_ci": [
+    0.23,
+    0.4102499999999997
+   ],
+   "mean_score": 0.08762948215007782,
+   "median_score": 0.08374780416488647,
+   "per_encoder_fpr": {
+    "dinov2": 0.47,
+    "siglip": 0.3
+   },
+   "by_platform": {
+    "ios": {
+     "n": 26,
+     "fpr": 0.23076923076923078
+    },
+    "macos": {
+     "n": 37,
+     "fpr": 0.40540540540540543
+    },
+    "windows": {
+     "n": 37,
+     "fpr": 0.2972972972972973
+    }
+   }
+  },
+  "coco_photos": {
+   "n": 100,
+   "fpr": 0.0,
+   "fpr_ci": [
+    0.0,
+    0.0
+   ],
+   "mean_score": 0.0594126433134079,
+   "median_score": 0.05801108479499817,
+   "per_encoder_fpr": {
+    "dinov2": 0.03,
+    "siglip": 0.0
+   }
+  },
+  "nips17_jpeg75": {
+   "n": 100,
+   "fpr": 0.04,
+   "fpr_ci": [
+    0.01,
+    0.08
+   ],
+   "mean_score": 0.061191920191049576,
+   "median_score": 0.05747309327125549,
+   "per_encoder_fpr": {
+    "dinov2": 0.0,
+    "siglip": 0.04
+   }
+  }
+ }
+}

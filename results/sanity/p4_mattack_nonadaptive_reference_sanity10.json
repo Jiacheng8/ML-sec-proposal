@@ -1,0 +1,26 @@
+{
+ "attack": "mattack_nonadaptive_reference",
+ "adv_dir": "/data/hulk/jiacheng/proxygate_work/data/adv_mattack_eps16",
+ "n": 10,
+ "linf_max_255": 16.0000057220459,
+ "linf_median_255": 16.0000057220459,
+ "detection": {
+  "auroc": 1.0,
+  "tpr": 1.0,
+  "fpr_eval": 0.1,
+  "threshold": 0.08862732648849486,
+  "auroc_ci": [
+   1.0,
+   1.0
+  ],
+  "tpr_ci": [
+   1.0,
+   1.0
+  ],
+  "fpr_eval_ci": [
+   0.0,
+   0.5
+  ]
+ },
+ "n_passed": 0
+}

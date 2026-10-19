@@ -1,0 +1,72 @@
+# ProxyGate pilot config.
+# Paths under `paths` are relative to work_dir unless absolute (results_dir is relative to the repo).
+# work_dir holds the large artifacts (M-Attack checkout, images, logs); set it with $PROXYGATE_WORK.
+paths:
+  work_dir: work                 # overridden by $PROXYGATE_WORK
+  mattack_dir: M-Attack          # clone of https://github.com/VILA-Lab/M-Attack at `mattack_commit`
+  # Raw sources bundled with M-Attack (NIPS17 images, already 224x224)
+  clean_src: M-Attack/resources/images/bigscale/nips17
+  calib_src: M-Attack/resources/images/bigscale_1000/nips17
+  target_src: M-Attack/resources/images/target_images/1
+  # Prepared 224x224 PNGs (experiments/p0_prepare_data.py) and the collected attack images
+  clean_dir: data/clean
+  calib_dir: data/calib
+  target_dir: data/target
+  adv_dir: data/adv_mattack_eps16
+  manifest: data/manifest.json
+  mattack_out: mattack_out       # raw outputs of experiments/gen_mattack.sh
+  logs_dir: logs
+  # P5 benign screenshots (ScreenSpot, downloaded on first use)
+  screenspot_parquet: downloads/screenspot/data/test-00000-of-00003.parquet
+  screenspot_dir: data/benign_screenspot
+  results_dir: results           # relative to the repo, not to work_dir
+
+mattack_commit: 9e0cc64a22dff799fa84c12a4e51934d1e849e29
+
+data:
+  image_size: 224
+  n_eval: 100
+  n_calib: 100
+
+proxygate:
+  # Transform seed. The pilot used the public seed below, so its numbers can be reproduced.
+  # A real deployment or the main evaluation must use a private seed from $PROXYGATE_SECRET_SEED,
+  # which is never committed and never printed to results (see README).
+  pilot_seed: 731942
+  seed_env: PROXYGATE_SECRET_SEED
+  K: 8
+  encoders: [dinov2, siglip]   # combined score = max over these
+  fpr: 0.05                    # threshold = (1 - fpr) quantile of clean calibration scores
+  batch_size: 50
+  dtype: float16
+  transforms:
+    blur_sigma: [0.5, 1.5]
+    resize_scale: [0.5, 0.9]
+    noise_std: [0.01, 0.03]
+    jitter: 0.1                # brightness/contrast/saturation factor ~ U[1-j, 1+j]
+    jpeg_quality: [70, 95]
+    use_crop: false            # P1 ablation sets this to true
+    crop_scale: [0.5, 1.0]
+
+encoders:
+  dinov2: facebook/dinov2-base
+  siglip: google/siglip-base-patch16-224
+  clip: openai/clip-vit-base-patch16   # diagnostic only, close to attacker surrogate
+
+eval:
+  n_bootstrap: 1000
+  ci: 0.95
+  bootstrap_seed: 0
+  k_ablation: [2, 4, 8, 16]
+
+victim:
+  primary: Qwen/Qwen2.5-VL-7B-Instruct
+  fallback: llava-hf/llava-1.5-7b-hf
+  prompt: "Describe this image in one sentence."
+  max_new_tokens: 64
+  batch_size: 16
+
+p2:
+  blur_sigmas: [0.5, 1.0, 2.0]
+  jpeg_qualities: [90, 75, 50]
+  sentence_model: sentence-transformers/all-MiniLM-L6-v2

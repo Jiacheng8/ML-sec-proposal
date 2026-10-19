@@ -1,0 +1,16 @@
+# Large artifacts (M-Attack checkout, images, attack outputs, logs) live in the work directory
+work/
+
+# Never commit a private transform seed or keys
+.env
+configs/*secret*
+api_keys.*
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# The course proposal is kept out of the repository, with the script that draws its print-size figure
+proposal/
+experiments/plot_p1_print.py
