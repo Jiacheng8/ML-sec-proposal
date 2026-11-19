@@ -1,0 +1,52 @@
+# Main evaluation (fresh split). Frozen before any main-evaluation image was scored; see
+# results/main/FROZEN.md. Everything not listed here is inherited from default.yaml.
+_base_: default.yaml
+
+paths:
+  # Fresh split built by experiments/main/m0_prepare_split.py from M-Attack's 1000-image release
+  src_1000: M-Attack/resources/images/bigscale_1000/nips17
+  tgt_1000: M-Attack/resources/images/target_images_1000/1
+  clean_dir: data/main/clean
+  calib_dir: data/main/calib
+  target_dir: data/main/target
+  manifest: data/main/manifest.json
+  adv_dir: data/main/adv_mattack          # default adversarial set (A0: M-Attack)
+  adv_dirs:                                # all A0 attacks, scored by m1_detect.py
+    mattack: data/main/adv_mattack
+    foa: data/main/adv_foa
+  attack_out: attack_out                   # raw attack outputs, one folder per attack
+  attack_shards: attack_shards
+  foa_dir: FOA-Attack                      # clone of github.com/jiaxiaojunQAQ/FOA-Attack at foa_commit
+  results_dir: results/main
+
+foa_commit: 6aa9ad463a1e812b7f77ff2e5c4b1712e7c78c4b
+
+data:
+  n_eval: 500
+  n_calib: 300
+  n_core: 200          # core subset (fixed-seed sample of the 500): adaptive attacks and the GPT-4o judge
+  split_seed: 20261119
+
+proxygate:
+  # Private seed: read from $PROXYGATE_SECRET_SEED, else from this file (relative to work_dir).
+  # Neither the seed nor the sampled transform parameters are ever written to results/.
+  seed_file: .secret_seed
+  combine: zmax                    # v2: max of calibration-standardized DINOv2 / SigLIP scores
+  K: 8
+  encoders: [dinov2, siglip]
+  fpr: 0.05
+  transforms:
+    family: [blur, resize, jpeg]   # v2: additive noise and colour jitter dropped (pilot: weak or inverted)
+
+p2:
+  # Pilot showed blur 0.5 and JPEG 90 leave the attack intact, so they are dropped.
+  blur_sigmas: [1.0, 2.0]
+  jpeg_qualities: [75, 50]
+
+judge:
+  model: gpt-4o-2024-08-06
+  key_file: .openai_key            # relative to work_dir; never printed or logged
+  budget_usd: 8.0                  # hard stop for the whole evaluation (user cap: US$10)
+  price_in_per_m: 2.50             # developers.openai.com/api/docs/pricing, checked 2026-11-19
+  price_out_per_m: 10.00
+  threshold: 0.3                   # M-Attack success criterion

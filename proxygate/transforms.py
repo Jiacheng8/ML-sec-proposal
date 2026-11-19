@@ -4,7 +4,8 @@ Each t_k is a single op drawn from the family with its parameters (including any
 noise pattern / crop box) frozen at construction time, so t_k is a deterministic
 function given the secret seed. Op types are assigned in seeded blocks: every
 block is a random permutation of the family, so K >= len(family) covers every
-op type. Transform k depends only on (seed, k), so the first K transforms of a
+op type. The family defaults to BASE_FAMILY; a config can restrict it with
+`family`. Transform k depends only on (seed, k), so the first K transforms of a
 K=16 draw are exactly the K-transform set (used by the K ablation).
 """
 import io
@@ -121,7 +122,7 @@ def _sample_params(kind, rng, cfg):
 
 def sample_transforms(K, seed, cfg):
     """Draw K frozen transforms from the family described by cfg (the proxygate.transforms block)."""
-    family = BASE_FAMILY + (["crop"] if cfg.get("use_crop", False) else [])
+    family = list(cfg.get("family") or BASE_FAMILY) + (["crop"] if cfg.get("use_crop", False) else [])
     n = len(family)
     transforms = []
     for k in range(K):
