@@ -59,6 +59,8 @@ for s in $(seq 0 $((N - 1))); do
   cmd="python $SCRIPT data.cle_data_path=$SH/shard$s/clean data.tgt_data_path=$SH/shard$s/tgt data.num_samples=$n data.output=$OUT/shard$s hydra.run.dir=$OUT/hydra/shard$s ${EXTRA:-}"
   echo "CUDA_VISIBLE_DEVICES=${GPUS[$s]} WANDB_MODE=disabled $cmd   # (cwd: $DIR)" >> "$OUT/commands.txt"
   [ "${DRY_RUN:-0}" = 1 ] && continue
-  (cd "$DIR" && CUDA_VISIBLE_DEVICES=${GPUS[$s]} WANDB_MODE=disabled nohup "$PY" ${cmd#python } > "$WORK/logs/${NAME}_shard$s.log" 2>&1 &)
+  # exec: no lingering subshell keeps this script's stdout open
+  (cd "$DIR" && CUDA_VISIBLE_DEVICES=${GPUS[$s]} WANDB_MODE=disabled exec nohup "$PY" ${cmd#python } \
+     > "$WORK/logs/${NAME}_shard$s.log" 2>&1 < /dev/null &)
 done
 cat "$OUT/commands.txt"

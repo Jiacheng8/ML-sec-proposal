@@ -1,0 +1,16 @@
+{
+ "combine": "zmax",
+ "threshold": 2.5921516180038457,
+ "stats": {
+  "dinov2": {
+   "mean": 0.025404879823327065,
+   "std": 0.016800615937517714
+  },
+  "siglip": {
+   "mean": 0.07463056594133377,
+   "std": 0.024214856327580046
+  }
+ },
+ "n_calib": 300,
+ "note": "no seed or transform parameters stored"
+}
