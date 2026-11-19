@@ -72,6 +72,8 @@ def main():
     gate = ProxyGate(cfg)
     res["proxygate_weights_MiB"] = (torch.cuda.memory_allocated() - base) / 2**20
     res["K"] = len(gate.transforms)
+    if gate.mode != "max_raw":  # e.g. zmax (main evaluation) needs calibration statistics before scoring
+        gate.calibrate(load_images(paths["calib"]), cfg["proxygate"]["fpr"])
 
     res["proxygate_bs1"] = per_image_ms(gate.score, x)
     # breakdown at batch 1: transforms only (incl. CPU JPEG round-trips) vs. encoder forwards only
