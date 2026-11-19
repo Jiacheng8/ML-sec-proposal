@@ -32,6 +32,10 @@ class Encoder(nn.Module):
 
     @torch.no_grad()
     def forward(self, x):
+        return self.embed(x)
+
+    def embed(self, x):
+        """Same as forward, but differentiable w.r.t. x (used by the adaptive attack)."""
         x = ((x.float() - self.mean) / self.std).to(self.dtype)
         out = self.model(pixel_values=x)
         # dinov2: layernormed CLS token; siglip: attention-pool head; clip: projected CLS (= get_image_features)

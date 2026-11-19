@@ -18,3 +18,6 @@ experiments/plot_p1_print.py
 # Private seed and API key files (they normally live in $PROXYGATE_WORK, outside the repo)
 .secret_seed
 .openai_key
+
+# The final report is kept out of the repository, like the proposal
+report/
