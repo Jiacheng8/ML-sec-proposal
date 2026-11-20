@@ -117,6 +117,8 @@ def evaluate(cfg):
     xdir = os.path.join(results_dir(cfg), "extra")
     os.makedirs(xdir, exist_ok=True)
     json.dump(res, open(os.path.join(xdir, "screens.json"), "w"), indent=1)
+    json.dump({k: [float(v) for v in vals] for k, vals in s.items()},  # per-image v2 scores, for the figure
+              open(os.path.join(xdir, "screens_scores.json"), "w"))
     pct = lambda b: f"{100 * b[0]:.0f}% [{100 * b[1]:.0f}, {100 * b[2]:.0f}]"  # noqa: E731
     md = ["## Additional (not pre-registered): GUI screenshots and per-domain calibration (gate v2)", "",
           f"{len(cal)} calibration and {len(test)} test screenshots from ScreenSpot (not used in the pilot); "

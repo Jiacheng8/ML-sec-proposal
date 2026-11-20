@@ -26,7 +26,7 @@ def main():
     loss["no defense"] = 0.0
     plt.rcParams.update({"font.family": "serif", "font.serif": ["Times", "Times New Roman", "DejaVu Serif"],
                          "font.size": 7, "pdf.fonttype": 42, "mathtext.fontset": "stix"})
-    fig, ax = plt.subplots(figsize=(3.25, 2.05))
+    fig, ax = plt.subplots(figsize=(3.25, 1.85))
     for k in LABEL:  # thin connector between the two attacks under the same defense
         ax.plot([loss[k]] * 2, [100 * d["judge"][a]["asr"][k][0] for a in SERIES], color=MUTED, lw=0.6, zorder=2)
     for atk, (name, col, mk) in SERIES.items():
