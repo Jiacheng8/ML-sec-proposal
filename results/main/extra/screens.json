@@ -1,0 +1,69 @@
+{
+ "n_calib": 100,
+ "n_test": 100,
+ "n_attacked": 50,
+ "linf_255": 16.0,
+ "threshold_photo": 2.5921516180038457,
+ "threshold_screen": 5.972091484069824,
+ "by_threshold": {
+  "photo-calibrated": {
+   "fpr_screens": [
+    0.42,
+    0.32975000000000004,
+    0.52
+   ],
+   "tpr_attacked_screens": [
+    0.92,
+    0.84,
+    0.98
+   ],
+   "fpr_photos": [
+    0.04,
+    0.024,
+    0.058
+   ],
+   "fpr_by_group": {
+    "desktop": 0.20833333333333334,
+    "mobile": 0.14285714285714285,
+    "web": 0.7804878048780488
+   },
+   "n_by_group": {
+    "desktop": 24,
+    "mobile": 35,
+    "web": 41
+   }
+  },
+  "screenshot-calibrated": {
+   "fpr_screens": [
+    0.07,
+    0.03,
+    0.13
+   ],
+   "tpr_attacked_screens": [
+    0.42,
+    0.28,
+    0.56
+   ],
+   "fpr_photos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "fpr_by_group": {
+    "desktop": 0.041666666666666664,
+    "mobile": 0.0,
+    "web": 0.14634146341463414
+   },
+   "n_by_group": {
+    "desktop": 24,
+    "mobile": 35,
+    "web": 41
+   }
+  }
+ },
+ "auroc_attacked_vs_clean_screens": [
+  0.8231999999999999,
+  0.74159,
+  0.89523
+ ]
+}

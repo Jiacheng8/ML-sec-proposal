@@ -49,8 +49,8 @@ def main():
     W = p["work_dir"]
     cols = [("clean", p["clean_dir"], "clean photo"), ("mattack", p["adv_dirs"]["mattack"], "M-Attack"),
             (A1, os.path.join(W, "data", "main", f"adv_{A1}"), "A1 (gate-aware)"), ("target", p["target_dir"], "target")]
-    fig, axes = plt.subplots(2 * len(picks), 4, figsize=(6.75, 1.95 * len(picks)),
-                             gridspec_kw=dict(height_ratios=[1, 0.42] * len(picks)))
+    fig, axes = plt.subplots(2 * len(picks), 4, figsize=(6.75, 2.25 * len(picks)),
+                             gridspec_kw=dict(height_ratios=[1, 0.36] * len(picks)))
     for r, n in enumerate(picks):
         for c, (key, d, title) in enumerate(cols):
             ax, tx = axes[2 * r, c], axes[2 * r + 1, c]
@@ -65,7 +65,7 @@ def main():
                 head = f"{title}: $s$ = {z[key][n]:.1f}, {verdict}"
             ax.set_title(head, fontsize=6.5, pad=2)
             tx.axis("off")
-            tx.text(0, 1, "\n".join(textwrap.wrap(C[f"{key}/none"][n], 40)), va="top", ha="left", fontsize=6, style="italic")
+            tx.text(0, 1, "\n".join(textwrap.wrap(C[f"{key}/none"][n], 46)), va="top", ha="left", fontsize=6, style="italic")
     fig.tight_layout(pad=0.3, h_pad=0.2, w_pad=0.4)
     xdir = os.path.join(out, "extra")
     os.makedirs(xdir, exist_ok=True)

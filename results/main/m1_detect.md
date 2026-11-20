@@ -101,6 +101,24 @@ TPR is measured at the calibration-set 5%-FPR threshold; realized FPR is on the 
 | DINOv2 only (v2 family) | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.05 |
 | SigLIP only (v2 family) | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.00 |
 
+**mattack_eps4** (n = 200 pairs)
+
+| Gate | AUROC [95% CI] | TPR [95% CI] | realized FPR |
+|---|---|---|---|
+| **v2 (primary): zmax, blur/resize/JPEG** | 0.908 [0.883, 0.932] | 0.60 [0.52, 0.70] | 0.03 |
+| v1 (pilot spec): raw max, 5-op family | 0.868 [0.835, 0.900] | 0.65 [0.53, 0.72] | 0.04 |
+| DINOv2 only (v2 family) | 0.880 [0.853, 0.906] | 0.56 [0.47, 0.69] | 0.04 |
+| SigLIP only (v2 family) | 0.899 [0.872, 0.926] | 0.60 [0.47, 0.71] | 0.03 |
+
+**mattack_eps8** (n = 200 pairs)
+
+| Gate | AUROC [95% CI] | TPR [95% CI] | realized FPR |
+|---|---|---|---|
+| **v2 (primary): zmax, blur/resize/JPEG** | 0.985 [0.976, 0.992] | 0.91 [0.86, 0.95] | 0.03 |
+| v1 (pilot spec): raw max, 5-op family | 0.964 [0.946, 0.980] | 0.87 [0.81, 0.92] | 0.04 |
+| DINOv2 only (v2 family) | 0.981 [0.968, 0.992] | 0.93 [0.87, 0.96] | 0.04 |
+| SigLIP only (v2 family) | 0.967 [0.951, 0.981] | 0.82 [0.75, 0.91] | 0.03 |
+
 **noise** (n = 500 pairs)
 
 | Gate | AUROC [95% CI] | TPR [95% CI] | realized FPR |
