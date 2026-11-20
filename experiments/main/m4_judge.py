@@ -60,6 +60,7 @@ def main():
     ap.add_argument("--config", default=os.path.join(REPO, "configs", "main.yaml"))
     ap.add_argument("--dry-run", action="store_true", help="count calls and worst-case cost; no API calls")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--conds", nargs="*", default=None, help="only judge these conditions (e.g. none)")
     args = ap.parse_args()
     cfg = load_config(args.config)
     jc = cfg["judge"]
@@ -69,6 +70,8 @@ def main():
     cache_path = os.path.join(out, "judge_cache.json")
     cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
     jobs = pairs_to_judge(cfg, C)
+    if args.conds:
+        jobs = [j for j in jobs if j["key"].split("/", 1)[1] in args.conds]
 
     def hkey(t1, t2):
         return hashlib.sha256(json.dumps([jc["model"], t1, t2]).encode()).hexdigest()
@@ -82,6 +85,11 @@ def main():
         if h not in cache:
             todo[h] = j
     spent = sum(cost(v["usage"]) for v in cache.values() if v.get("usage"))
+    # other API spend counts against the same budget (e.g. GPT-4o as the victim)
+    xdir = os.path.join(REPO, "results", "main", "extra")
+    for fn in (os.listdir(xdir) if os.path.isdir(xdir) else []):
+        if fn.endswith("_cache.json"):
+            spent += sum(cost(v["usage"]) for v in json.load(open(os.path.join(xdir, fn))).values() if v.get("usage"))
     worst = MAX_IN * jc["price_in_per_m"] / 1e6 + MAX_OUT * jc["price_out_per_m"] / 1e6
     print(f"{len(jobs)} judged pairs, {len(todo)} new unique calls; spent so far ${spent:.4f}; "
           f"budget ${jc['budget_usd']:.2f}; typical new cost ~${len(todo) * 0.00105:.2f}")

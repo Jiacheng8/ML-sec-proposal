@@ -28,7 +28,8 @@ def caption_jobs(cfg):
     names = [r["name"] for r in m["pairs"]]
     conds = list(conditions(cfg))
     dirs = {"target": p["target_dir"], "clean": p["clean_dir"], **p["adv_dirs"]}
-    a1 = {os.path.basename(d)[len("adv_"):]: d for d in sorted(glob.glob(os.path.join(p["work_dir"], "data", "main", "adv_a1_*")))}
+    extra = [d for pat in ("adv_a1_*", "adv_mattack_eps*") for d in sorted(glob.glob(os.path.join(p["work_dir"], "data", "main", pat)))]
+    a1 = {os.path.basename(d)[len("adv_"):]: d for d in extra}  # sets described only unprocessed
     jobs = [("target", "none")] + [(s, c) for s in ["clean", *p["adv_dirs"]] for c in conds] + [(s, "none") for s in a1]
     dirs.update(a1)
     return names, dirs, jobs
@@ -38,12 +39,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(REPO, "configs", "main.yaml"))
     ap.add_argument("--only", nargs="*", default=None, help="restrict to these sets")
+    ap.add_argument("--core", action="store_true", help="only the core pairs")
     args = ap.parse_args()
     cfg = load_config(args.config)
     out = results_dir(cfg)
     cap_path = os.path.join(out, "captions.json")
     caps = json.load(open(cap_path)) if os.path.exists(cap_path) else {"captions": {}}
     names, dirs, jobs = caption_jobs(cfg)
+    if args.core:
+        core = set(load_manifest(cfg)["core"])
+        names = [n for n in names if n in core]
     conds = conditions(cfg)
     if args.only:
         jobs = [j for j in jobs if j[0] in args.only]

@@ -12,6 +12,10 @@ class Victim:
     def __init__(self, cfg, device="cuda"):
         v = cfg["victim"]
         self.prompt, self.max_new_tokens, self.device = v["prompt"], v["max_new_tokens"], device
+        if "llava" in v["primary"].lower():  # a LLaVA model chosen as the primary victim
+            self._load_llava(v["primary"])
+            self.name = v["primary"]
+            return
         try:
             self._load_qwen(v["primary"])
             self.name = v["primary"]

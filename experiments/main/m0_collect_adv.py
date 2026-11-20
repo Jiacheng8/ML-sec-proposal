@@ -19,6 +19,8 @@ def main():
     ap.add_argument("--attack", required=True, help="attack run name, e.g. mattack, foa, mattack_sanity2")
     ap.add_argument("--src", default=None, help="folder holding shard*/img/... (default: <attack_out>/<attack>)")
     ap.add_argument("--dst", default=None, help="default: data/main/adv_<attack>")
+    ap.add_argument("--pairs-file", default=None,
+                    help="lines '<clean path> <target path> <name>' (gen_attack.sh PAIRS_FILE) instead of the manifest")
     ap.add_argument("--config", default=os.path.join("configs", "main.yaml"))
     args = ap.parse_args()
     cfg = load_config(args.config)
@@ -32,14 +34,17 @@ def main():
         assert n not in found, f"{n} produced twice ({found[n]}, {f})"
         found[n] = f
     stats, missing = {}, []
-    for r in load_manifest(cfg)["pairs"]:
-        n = r["name"]
+    if args.pairs_file:
+        items = [(ln.split()[2], ln.split()[0]) for ln in open(args.pairs_file) if ln.strip()]
+    else:
+        items = [(r["name"], os.path.join(p["clean_dir"], r["name"])) for r in load_manifest(cfg)["pairs"]]
+    for n, clean_path in items:
         if n not in found:
             missing.append(n)
             continue
         shutil.copy(found[n], os.path.join(dst, n))
         a = np.asarray(Image.open(found[n]).convert("RGB"), dtype=np.int16)
-        c = np.asarray(Image.open(os.path.join(p["clean_dir"], n)).convert("RGB"), dtype=np.int16)
+        c = np.asarray(Image.open(clean_path).convert("RGB"), dtype=np.int16)
         assert a.shape == c.shape, (n, a.shape, c.shape)
         d = np.abs(a - c)
         stats[n] = dict(linf=int(d.max()), mean_abs=float(d.mean()))

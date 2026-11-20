@@ -12,7 +12,10 @@
 #   PROXYGATE_WORK  work directory (required)
 #   PYTHON          interpreter (default: python)
 #   LIMIT=N         only the first N pairs (sanity run; outputs go to <attack>_sanityN)
-#   EXTRA="..."     extra hydra overrides (sanity runs only, e.g. optim.steps=2)
+#   SUBSET=core     only the core pairs of the manifest
+#   PAIRS_FILE=f    instead of the manifest: lines "<source path> <target path> <output name>"
+#   RUN_NAME=name   output name (default: <attack>, or <attack>_sanityN with LIMIT)
+#   EXTRA="..."     extra hydra overrides (e.g. optim.epsilon=4); needs LIMIT or RUN_NAME
 #   DRY_RUN=1       build shards and print commands without launching
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -30,18 +33,22 @@ case "$ATTACK" in
 esac
 git -C "$DIR" checkout -q "$COMMIT"
 [ -z "$(git -C "$DIR" status --porcelain --untracked-files=no)" ] || { echo "$DIR has local modifications" >&2; exit 1; }
-if [ -n "${EXTRA:-}" ] && [ -z "${LIMIT:-}" ]; then echo "EXTRA overrides are only allowed with LIMIT" >&2; exit 1; fi
+if [ -n "${EXTRA:-}" ] && [ -z "${LIMIT:-}${RUN_NAME:-}" ]; then echo "EXTRA overrides need LIMIT or RUN_NAME" >&2; exit 1; fi
 
-NAME="$ATTACK${LIMIT:+_sanity$LIMIT}"
+NAME="${RUN_NAME:-$ATTACK${LIMIT:+_sanity$LIMIT}}"
 OUT="$WORK/attack_out/$NAME"; SH="$WORK/attack_shards/$NAME"
 SRC="$WORK/M-Attack/resources/images/bigscale_1000/nips17"; TGT="$WORK/M-Attack/resources/images/target_images_1000/1"
 mkdir -p "$OUT" "$WORK/logs"
 echo "$COMMIT" > "$OUT/commit.txt"
 
-mapfile -t PAIRS < <("$PY" -c "
-import json,sys; m=json.load(open('$WORK/data/main/manifest.json'))
-ps=m['pairs'][:int('${LIMIT:-0}') or None]
-for r in ps: print(r['source_file'], r['target_file'])")
+if [ -n "${PAIRS_FILE:-}" ]; then
+  mapfile -t PAIRS < "$PAIRS_FILE"
+else
+  mapfile -t PAIRS < <("$PY" -c "
+m=__import__('json').load(open('$WORK/data/main/manifest.json'))
+ps=[r for r in m['pairs'] if '${SUBSET:-all}' != 'core' or r['core']][:int('${LIMIT:-0}') or None]
+for r in ps: print('$SRC/'+r['source_file'], '$TGT/'+r['target_file'], r['name'])")
+fi
 TOTAL=${#PAIRS[@]}
 PER=$(( (TOTAL + N - 1) / N ))
 : > "$OUT/commands.txt"
@@ -50,10 +57,10 @@ for s in $(seq 0 $((N - 1))); do
   rm -rf "${SH:?}/shard$s" && mkdir -p "$SH/shard$s/clean/nips17" "$SH/shard$s/tgt/1"
   lo=$((s * PER)); hi=$(( lo + PER < TOTAL ? lo + PER : TOTAL ))
   for i in $(seq $lo $((hi - 1))); do
-    read -r sf tf <<< "${PAIRS[$i]}"
-    stem="${sf%.*}"
-    ln -s "$SRC/$sf" "$SH/shard$s/clean/nips17/$sf"
-    ln -s "$TGT/$tf" "$SH/shard$s/tgt/1/$stem.${tf##*.}"
+    read -r sp tp name <<< "${PAIRS[$i]}"
+    stem="${name%.*}"
+    ln -s "$sp" "$SH/shard$s/clean/nips17/$stem.png"
+    ln -s "$tp" "$SH/shard$s/tgt/1/$stem.${tp##*.}"
   done
   n=$((hi - lo))
   cmd="python $SCRIPT data.cle_data_path=$SH/shard$s/clean data.tgt_data_path=$SH/shard$s/tgt data.num_samples=$n data.output=$OUT/shard$s hydra.run.dir=$OUT/hydra/shard$s ${EXTRA:-}"

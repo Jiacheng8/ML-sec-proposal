@@ -45,7 +45,8 @@ def image_sets(cfg):
     sets = {"calib": (m["calib"], [os.path.join(p["calib_dir"], n) for n in m["calib"]]),
             "clean": (names, [os.path.join(p["clean_dir"], n) for n in names])}
     adv = dict(p["adv_dirs"])
-    for d in sorted(glob.glob(os.path.join(p["work_dir"], "data", "main", "adv_a1_*"))):
+    for d in [d for pat in ("adv_a1_*", "adv_mattack_eps*")
+              for d in sorted(glob.glob(os.path.join(p["work_dir"], "data", "main", pat)))]:
         adv[os.path.basename(d)[len("adv_"):]] = d
     for k, d in adv.items():
         have = [n for n in names if os.path.exists(os.path.join(d, n))]

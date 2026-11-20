@@ -77,6 +77,7 @@ def main():
 
     # ---- descriptions, proxy and judge success
     C = json.load(open(os.path.join(out, "captions.json")))["captions"]
+    names = [n for n in names if n in C["clean/none"]]  # e.g. a second victim described only the core pairs
     from sentence_transformers import SentenceTransformer
     st_model = SentenceTransformer(cfg["p2"]["sentence_model"], device="cuda")
     E = {k: dict(zip(v, st_model.encode(list(v.values()), normalize_embeddings=True))) for k, v in C.items()}

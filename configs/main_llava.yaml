@@ -1,0 +1,10 @@
+# Additional experiment (not pre-registered): LLaVA-1.5-7B as a second open victim, core pairs only.
+# Same images, gate and judge as configs/main.yaml; descriptions go to results/main/llava/.
+_base_: main.yaml
+
+paths:
+  results_dir: results/main/llava
+
+victim:
+  primary: llava-hf/llava-1.5-7b-hf
+  batch_size: 16

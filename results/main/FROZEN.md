@@ -74,3 +74,9 @@ keyword annotation / KMR, A2. A3 (seed known) is optional.
 - 2026-11-19, before any judge call: success threshold corrected from "> 0.3" to "≥ 0.3" and argument
   order (target description first) stated, to match M-Attack's `gpt_evaluate.py`, which the protocol
   follows verbatim.
+- 2026-11-20, **after** the main results were known: additional experiments requested to extend the report,
+  **not pre-registered** and reported as such: GPT-4o as the victim (core pairs), LLaVA-1.5-7B as a second open
+  victim (core pairs), M-Attack at ε = 4/255 and 8/255 (core pairs), post hoc ablations of K, transform type and
+  encoder on the fresh split, per-domain calibration on fresh ScreenSpot screenshots (with M-Attack on 50 of
+  them), and qualitative examples. The gate itself (v2, private seed, calibration) is unchanged. Results go to
+  `results/main/extra/`.
