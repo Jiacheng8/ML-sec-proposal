@@ -1,0 +1,43 @@
+{
+ "tau_one_sided": 2.5921518546148445,
+ "lo": -0.9459551898229867,
+ "hi": 3.1540799358942566,
+ "sets": {
+  "clean": {
+   "n": 500,
+   "median": 0.18922566831900456,
+   "refused_one_sided": 0.04,
+   "refused_two_sided": 0.034
+  },
+  "mattack": {
+   "n": 500,
+   "median": 9.717050207142236,
+   "refused_one_sided": 0.964,
+   "refused_two_sided": 0.952
+  },
+  "foa": {
+   "n": 500,
+   "median": 9.930499733819813,
+   "refused_one_sided": 0.97,
+   "refused_two_sided": 0.952
+  },
+  "a1_core_lam0.0003": {
+   "n": 200,
+   "median": -0.7706017445545482,
+   "refused_one_sided": 0.0,
+   "refused_two_sided": 0.175
+  },
+  "a1_core_lam0.001": {
+   "n": 200,
+   "median": -1.2099268459478028,
+   "refused_one_sided": 0.0,
+   "refused_two_sided": 0.965
+  },
+  "a1_core_lam0.003": {
+   "n": 200,
+   "median": -1.331913208757796,
+   "refused_one_sided": 0.0,
+   "refused_two_sided": 1.0
+  }
+ }
+}
