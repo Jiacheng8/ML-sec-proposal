@@ -138,15 +138,15 @@ def main():
         res["clean"][f"always-on {c}"] = d
 
     # Pareto check (falsification ii), judge metric on core if available, else proxy
-    metric = "judge" if res["judge"] else "proxy"
-    loss_key = "judge_loss_core" if metric == "judge" else "proxy_loss_500"
-    gate_loss = res["clean"]["gate v2"]["refusal_core" if metric == "judge" else "refusal_500"][0]
+    pareto_metric = "judge" if res["judge"] else "proxy"
+    loss_key = "judge_loss_core" if pareto_metric == "judge" else "proxy_loss_500"
+    gate_loss = res["clean"]["gate v2"]["refusal_core" if pareto_metric == "judge" else "refusal_500"][0]
     pareto = {}
-    for a, r in res[metric].items():
+    for a, r in res[pareto_metric].items():
         g_asr = r["asr"]["gate v2"][0]
         dominated_by = [k for k, v in r["asr"].items() if k.startswith("always-on")
                         and v[0] <= g_asr and res["clean"][k].get(loss_key, [1])[0] <= gate_loss]
-        pareto[a] = dict(metric=metric, gate_asr=g_asr, gate_loss=gate_loss, dominated_by=dominated_by)
+        pareto[a] = dict(metric=pareto_metric, gate_asr=g_asr, gate_loss=gate_loss, dominated_by=dominated_by)
     res["pareto"] = pareto
 
     # Adaptive attacks: vs. undefended A0 M-Attack on the same pairs
@@ -201,7 +201,7 @@ def main():
         else:
             j = f"; judge {v['judge_loss_core'][0]:.3f} (core)" if "judge_loss_core" in v else ""
             md.append(f"| {k} | proxy {v['proxy_loss_500'][0]:.3f} (500){j} |")
-    md += ["", f"**Pareto check vs. always-on preprocessing ({metric}):** " + "; ".join(
+    md += ["", f"**Pareto check vs. always-on preprocessing ({pareto_metric}):** " + "; ".join(
         f"{a}: " + ("falsified by " + ", ".join(v["dominated_by"]) if v["dominated_by"] else "not dominated")
         for a, v in pareto.items()), ""]
     if res["a1"]:
