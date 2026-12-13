@@ -46,7 +46,7 @@ specification) is reported alongside it. The transform seed is private and is ne
 | Rule (pre-registered) | Result | Numbers |
 |---|---|---|
 | C1 Detection: TPR ≥ 0.90 on both attacks, clean FPR ≤ 7% | **held** | TPR 0.96 (M-Attack), 0.97 (FOA); FPR 4.0% on 500 clean photos |
-| C2 Cost: ≥ 10× cheaper than MirrorCheck and VALD | **held** (on their reported costs) | 19.4 ms/image at batch 1, 3.7% of one Qwen call |
+| C2 Cost: ≥ 10× cheaper than MirrorCheck and VALD (the proposal's claim; not re-run, see `FROZEN.md`) | **held** (on their reported costs) | 19.4 ms/image at batch 1, 3.7% of one Qwen call |
 | Pareto: no always-on blur/JPEG at least as good on ASR and clean loss | **held** | ASR on Qwen 78.5% → 3.5% (M-Attack), 85.0% → 3.0% (FOA); best always-on (blur σ = 2): 6.5% / 7.5% at clean loss 0.247 vs. the gate's 0.030 |
 | C3 Adaptive: A1's ASR through the gate ≤ ½ of undefended M-Attack | **failed** | A1 is detected 0% of the time and keeps 55–61% ASR (bound: 39%) |
 
@@ -59,10 +59,12 @@ Main results: [`m1_detect.md`](results/main/m1_detect.md) (detection),
 transform type and encoders, GUI screenshots with per-domain calibration, a two-sided gate, and the
 qualitative examples.
 
-**Deviations from `FROZEN.md`.** (1) Before any judge call, the judge's success rule was aligned with
-M-Attack's code (similarity ≥ 0.3 rather than > 0.3). (2) `FROZEN.md` refers to a
-`results/main/SUMMARY.md` for deviations; this section takes its place. Everything under
-`results/main/extra/` and `results/main/llava/` was added after the freeze and is labelled post hoc.
+**Deviations from the frozen plan** are logged in the "Amendments" section of `FROZEN.md`: (1) before
+any judge call, the judge's success rule was aligned with M-Attack's code (similarity ≥ 0.3 rather
+than > 0.3); (2) after the main results were known, the additional experiments above were added and
+labelled as not pre-registered; the gate itself was not changed. (`FROZEN.md` also mentions a
+`results/main/SUMMARY.md`, which was never written; the Amendments section and this README take its
+place.)
 
 ### Reproducing the main evaluation
 Set a private seed (`export PROXYGATE_SECRET_SEED=<private integer>`, or put it in
