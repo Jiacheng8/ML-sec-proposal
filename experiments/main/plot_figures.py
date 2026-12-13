@@ -69,7 +69,7 @@ def fig_roc(cfg, out, figdir):
         return sc[g]
     gates = [("v2", "gate v2", INK, "-", 1.3), ("v1", "gate v1 (pilot)", C_GRAY, (0, (3, 1.5)), 1.0),
              ("dinov2", "DINOv2 only", C_VIOLET, "-", 0.9), ("siglip", "SigLIP only", C_GREEN, "-", 0.9)]
-    fig, axes = plt.subplots(1, 2, figsize=(3.25, 1.45), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.25, 1.6), sharey=True)
     for ax, (atk, title) in zip(axes, (("mattack", "M-Attack"), ("foa", "FOA-Attack"))):
         for g, lab, col, ls, lw in gates:
             fpr, tpr = roc(gate("clean", g), gate(atk, g))
@@ -118,7 +118,7 @@ def fig_victims(cfg, out, figdir):
                           "a1": (ll["a1_core_lam0.0003"]["asr"], ll["a1_core_lam0.0003"]["asr_through_v2"])},
                          ll["clean_floor"]["asr"][0])}
     atks = [("mattack", "M-Attack", C_MA), ("foa", "FOA", C_FOA), ("a1", "A1", C_A1)]
-    fig, axes = plt.subplots(1, 3, figsize=(3.25, 1.42), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(3.25, 1.55), sharey=True)
     w = 0.36
     for ax, (vic, (d, floor)) in zip(axes, data.items()):
         for i, (k, lab, col) in enumerate(atks):
@@ -150,7 +150,7 @@ def fig_victims(cfg, out, figdir):
 def fig_eps(out, figdir):
     e = json.load(open(os.path.join(out, "extra", "extra_analysis.json")))["eps"]
     xs = [4, 8, 16]
-    fig, ax = plt.subplots(figsize=(3.25, 1.22))
+    fig, ax = plt.subplots(figsize=(3.25, 1.38))
     series = [("tpr", "detected (TPR)", C_VIOLET, "-", "o", True),
               ("asr", "ASR, no defense", C_MA, (0, (3, 1.5)), "o", False),
               ("asr_through_v2", "ASR through gate", C_MA, "-", "o", True)]
@@ -179,7 +179,7 @@ def fig_eps(out, figdir):
 
 def fig_ablation(out, figdir):
     a = json.load(open(os.path.join(out, "extra", "ablation.json")))
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.25, 1.58), gridspec_kw=dict(width_ratios=[1, 1.55]))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.25, 1.72), gridspec_kw=dict(width_ratios=[1, 1.55]))
     Ks = [1, 2, 4, 8, 16]
     for atk, lab, col, mk in (("mattack", "M-Attack", C_MA, "o"), ("foa", "FOA", C_FOA, "s")):
         v = np.array([[a["K"][str(k)][atk]["tpr"], *a["K"][str(k)][atk]["tpr_ci"]] for k in Ks]) * 100
@@ -223,7 +223,7 @@ def fig_screens(out, figdir):
     s = json.load(open(os.path.join(out, "extra", "screens_scores.json")))
     meta = json.load(open(os.path.join(out, "extra", "screens.json")))
     tp, ts = meta["threshold_photo"], meta["threshold_screen"]
-    fig, ax = plt.subplots(figsize=(3.25, 1.25))
+    fig, ax = plt.subplots(figsize=(3.25, 1.42))
     bins = np.linspace(-2, 14, 49)
     sets = [("photo_clean", "clean photos (500)", C_GRAY), ("screen_test", "clean screenshots (100)", C_GREEN),
             ("screen_adv", "attacked screenshots (50)", C_MA)]
@@ -244,6 +244,51 @@ def fig_screens(out, figdir):
     save(fig, figdir, "fig_screens")
 
 
+def fig_a1(out, figdir):
+    m3 = json.load(open(os.path.join(out, "m3_end_to_end.json")))
+    e16 = json.load(open(os.path.join(out, "extra", "extra_analysis.json")))["eps"]["16"]
+    ma = m3["judge"]["mattack"]["asr"]
+    labels = ["M-Attack\n" + r"($\lambda=0$)", r"$3\times10^{-4}$", r"$10^{-3}$", r"$3\times10^{-3}$"]
+    keys = ["a1_core_lam0.0003", "a1_core_lam0.001", "a1_core_lam0.003"]
+    tpr = [e16["tpr"][0]] + [m3["a1"][k]["tpr_v2"] for k in keys]
+    none = [ma["no defense"]] + [m3["a1"][k]["judge"]["asr_no_gate"] for k in keys]
+    gate = [ma["gate v2"]] + [m3["a1"][k]["judge"]["asr_through"]["v2"] for k in keys]
+    xs = np.arange(4)
+    fig, ax = plt.subplots(figsize=(3.25, 1.5))
+    bound = 50 * ma["no defense"][0]
+    ax.axhline(bound, color=MUTED, lw=0.7, ls=(0, (1, 1.5)))
+    ax.text(3.35, bound + 2, "C3 bound", fontsize=6, color=MUTED, ha="right", va="bottom")
+    a1x = xs[1:]  # lines join A1 settings only; M-Attack is a separate attack, drawn as points
+    ax.plot(a1x, 100 * np.array(tpr[1:]), color=C_VIOLET, lw=1.0)
+    ax.scatter(xs, 100 * np.array(tpr), s=14, color=C_VIOLET, edgecolor="white", lw=0.5, zorder=3)
+    for vals, ls, filled in ((none, (0, (3, 1.5)), False), (gate, "-", True)):
+        v = 100 * np.array(vals)
+        ax.fill_between(a1x, v[1:, 1], v[1:, 2], color=C_MA, alpha=0.12, lw=0)
+        ax.plot(a1x, v[1:, 0], color=C_MA, ls=ls, lw=1.0)
+        ax.errorbar([0], [v[0, 0]], yerr=[[v[0, 0] - v[0, 1]], [v[0, 2] - v[0, 0]]], color=C_MA, lw=0.6,
+                    capsize=0, zorder=2)
+        ax.scatter(xs, v[:, 0], s=14, facecolor=C_MA if filled else "white", edgecolor=C_MA, lw=0.9, zorder=3)
+    ax.annotate("detected (TPR)", (0, 100 * tpr[0]), xytext=(6, 0), textcoords="offset points", fontsize=6,
+                color=INK, va="center")
+    ax.annotate("ASR, no gate", (0, 100 * none[0][0]), xytext=(6, 0), textcoords="offset points", fontsize=6,
+                color=INK, va="center")
+    ax.annotate("ASR through\ngate", (0, 100 * gate[0][0]), xytext=(6, 0), textcoords="offset points", fontsize=6,
+                color=INK, va="center")
+    ax.annotate("A1: TPR 0, so ASR through gate\n= ASR without it", (2, 100 * gate[2][0]), xytext=(0, 9),
+                textcoords="offset points", fontsize=6, color=INK, ha="center", va="bottom")
+    ax.axvline(0.5, color=GRID, lw=0.8)
+    ax.text(2, 102, r"A1, gate-aware ($\lambda$)", fontsize=6.5, color=INK, ha="center", va="bottom")
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, fontsize=6.3)
+    ax.set_xlim(-0.35, 3.4)
+    ax.set_ylim(-3, 112)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel("rate (%)", color=INK, fontsize=6.5, labelpad=1)
+    style(ax)
+    fig.tight_layout(pad=0.2)
+    save(fig, figdir, "fig_a1")
+
+
 def main():
     cfg = load_config(os.path.join(REPO, "configs", "main.yaml"))
     out = results_dir(cfg)
@@ -253,6 +298,7 @@ def main():
     fig_eps(out, figdir)
     fig_ablation(out, figdir)
     fig_screens(out, figdir)
+    fig_a1(out, figdir)
 
 
 if __name__ == "__main__":
